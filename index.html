@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sistema Financeiro Pro</title>
+  <title>Financeiro Pro | VisualTake7</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
@@ -13,43 +13,30 @@
       --text-main: #1f2937;
       --bg-body: #f8fafc;
       --card-bg: #ffffff;
+      --border: #e5e7eb;
     }
 
-    * { box-sizing: border-box; transition: all 0.2s ease; }
+    * { box-sizing: border-box; transition: all 0.2s ease; font-family: 'Inter', -apple-system, sans-serif; }
     
-    body {
-      margin: 0;
-      font-family: 'Inter', -apple-system, sans-serif;
-      background: var(--bg-body);
-      color: var(--text-main);
-    }
+    body { margin: 0; background: var(--bg-body); color: var(--text-main); }
 
     header {
       background: #ffffff;
-      border-bottom: 1px solid #e5e7eb;
+      border-bottom: 1px solid var(--border);
       padding: 1rem 2rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
     }
 
-    header h1 { font-size: 1.25rem; margin: 0; color: var(--primary); }
+    header h1 { font-size: 1.25rem; margin: 0; color: var(--primary); font-weight: 800; }
+    header span { color: #64748b; font-weight: 300; }
 
-    .container {
-      padding: 2rem;
-      max-width: 1200px;
-      margin: auto;
-    }
+    .container { padding: 2rem; max-width: 1200px; margin: auto; }
 
-    /* Grid de Gráficos */
-    .charts-container {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 1.5rem;
-      margin-bottom: 2rem;
-    }
-
-    .cards {
+    /* Cards de Resumo */
+    .cards-resumo {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 1.5rem;
@@ -58,96 +45,148 @@
 
     .card {
       background: var(--card-bg);
-      border-radius: 12px;
+      border-radius: 16px;
       padding: 1.5rem;
-      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);
       border: 1px solid #f1f5f9;
     }
 
-    .card h3 { margin: 0; font-size: 0.875rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; }
-    .card .valor { margin-top: 0.5rem; font-size: 1.5rem; font-weight: 700; }
-    
-    .text-success { color: var(--success); }
-    .text-danger { color: var(--danger); }
+    .card h3 { margin: 0; font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.1em; }
+    .card .valor { margin-top: 0.5rem; font-size: 1.75rem; font-weight: 800; }
 
+    /* Gráficos - Ajuste de altura */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .chart-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    }
+
+    .chart-container {
+      position: relative;
+      height: 280px; /* Altura controlada para não esticar */
+      width: 100%;
+      margin-top: 1rem;
+    }
+
+    /* Painéis */
     .panel {
       background: var(--card-bg);
-      border-radius: 12px;
+      border-radius: 16px;
       padding: 1.5rem;
       margin-bottom: 1.5rem;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
     }
 
-    .panel-title { font-weight: 600; margin-bottom: 1rem; display: block; border-left: 4px solid var(--primary); padding-left: 10px; }
-
-    form {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
+    .panel-title { 
+      font-weight: 700; 
+      margin-bottom: 1.5rem; 
+      display: block; 
+      border-left: 5px solid var(--primary); 
+      padding-left: 12px;
+      color: #334155;
     }
 
+    /* Formulário */
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+    
     input, select {
-      padding: 10px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      font-size: 14px;
+      background: #f9fafb;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      background: #fff;
+      outline: none;
+      ring: 3px solid #bfdbfe;
     }
 
     button.btn-save {
-      background: var(--primary); color: white; border: none; font-weight: 600; border-radius: 8px; cursor: pointer;
+      background: var(--primary);
+      color: white;
+      border: none;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
     }
 
-    .table-container { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th { text-align: left; padding: 12px; background: #f9fafb; color: #64748b; font-size: 13px; }
-    td { padding: 12px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    button.btn-save:hover { background: #1d4ed8; transform: translateY(-2px); }
 
-    .badge { padding: 4px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; }
+    /* Tabela */
+    .table-container { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; padding: 14px; background: #f8fafc; color: #64748b; font-size: 12px; text-transform: uppercase; }
+    td { padding: 14px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    
+    .badge { padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; }
     .badge-entrada { background: #dcfce7; color: #15803d; }
     .badge-saida { background: #fee2e2; color: #b91c1c; }
 
-    .btn-delete { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 18px; }
+    .text-success { color: var(--success); }
+    .text-danger { color: var(--danger); }
 
-    @media (max-width: 768px) {
-      form { grid-template-columns: 1fr; }
-    }
+    .btn-del { border: none; background: #f1f5f9; color: #94a3b8; padding: 6px; border-radius: 6px; cursor: pointer; }
+    .btn-del:hover { background: #fee2e2; color: var(--danger); }
+
+    @media (max-width: 768px) { .charts-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>Financeiro<span>visualtake7</span></h1>
-  <div id="data-atual" style="color: #64748b; font-size: 14px;"></div>
+  <h1>Financeiro <span>VisualTake7</span></h1>
+  <div id="data-atual" style="color: #64748b; font-size: 13px; font-weight: 500;"></div>
 </header>
 
 <div class="container">
   
-  <div class="cards">
+  <div class="cards-resumo">
     <div class="card">
-      <h3>Total de Entradas</h3>
+      <h3>Receitas</h3>
       <div class="valor text-success">R$ <span id="totalEntradas">0,00</span></div>
     </div>
     <div class="card">
-      <h3>Total de Saídas</h3>
+      <h3>Despesas</h3>
       <div class="valor text-danger">R$ <span id="totalSaidas">0,00</span></div>
     </div>
-    <div class="card">
-      <h3>Saldo Atual</h3>
-      <div class="valor" id="saldoColor">R$ <span id="saldo">0,00</span></div>
+    <div class="card" style="background: var(--primary); color: white;">
+      <h3 style="color: rgba(255,255,255,0.8)">Saldo Disponível</h3>
+      <div class="valor">R$ <span id="saldo">0,00</span></div>
     </div>
   </div>
 
-  <div class="charts-container">
-    <div class="card">
-      <h3>Fluxo de Caixa (R$)</h3>
-      <canvas id="chartFluxo"></canvas>
+  <div class="charts-grid">
+    <div class="chart-box">
+      <span class="panel-title">Fluxo de Caixa</span>
+      <div class="chart-container">
+        <canvas id="chartFluxo"></canvas>
+      </div>
     </div>
-    <div class="card">
-      <h3>Despesas por Categoria</h3>
-      <canvas id="chartCategorias"></canvas>
+    <div class="chart-box">
+      <span class="panel-title">Gastos por Categoria</span>
+      <div class="chart-container">
+        <canvas id="chartCategorias"></canvas>
+      </div>
     </div>
   </div>
 
   <div class="panel">
-    <span class="panel-title">Filtros</span>
-    <div style="display: flex; gap: 20px;">
+    <span class="panel-title">Filtros de Período</span>
+    <div style="display: flex; gap: 15px;">
       <select id="filtroMes"></select>
       <select id="filtroAno"></select>
     </div>
@@ -157,21 +196,19 @@
     <span class="panel-title">Novo Lançamento</span>
     <form id="formLancamento">
       <select id="tipo" required>
-        <option value="">Tipo</option>
         <option value="entrada">⬆ Entrada</option>
         <option value="saida">⬇ Saída</option>
       </select>
-      <input type="text" id="descricao" placeholder="Descrição" required>
-      <input type="number" id="valor" step="0.01" placeholder="Valor" required>
+      <input type="text" id="descricao" placeholder="O que é?" required>
+      <input type="number" id="valor" step="0.01" placeholder="Quanto? (R$)" required>
       <input type="date" id="data" required>
       <input type="text" id="categoria" placeholder="Categoria" required>
-      <input type="text" id="centro" placeholder="Centro de custo" required>
-      <button class="btn-save">Adicionar</button>
+      <button class="btn-save">Salvar Registro</button>
     </form>
   </div>
 
   <div class="panel">
-    <span class="panel-title">Extrato</span>
+    <span class="panel-title">Histórico de Movimentações</span>
     <div class="table-container">
       <table>
         <thead>
@@ -181,166 +218,108 @@
             <th>Categoria</th>
             <th>Data</th>
             <th>Valor</th>
-            <th></th>
+            <th>Ações</th>
           </tr>
         </thead>
         <tbody id="lista"></tbody>
       </table>
     </div>
   </div>
+
 </div>
 
 <script>
   let lancamentos = JSON.parse(localStorage.getItem("financeiroEmpresa")) || [];
   let chartFluxo, chartCategorias;
 
-  const elements = {
-    lista: document.getElementById("lista"),
-    totalEntradas: document.getElementById("totalEntradas"),
-    totalSaidas: document.getElementById("totalSaidas"),
-    saldo: document.getElementById("saldo"),
-    saldoColor: document.getElementById("saldoColor"),
-    filtroMes: document.getElementById("filtroMes"),
-    filtroAno: document.getElementById("filtroAno"),
-    form: document.getElementById("formLancamento")
-  };
+  function salvar() { localStorage.setItem("financeiroEmpresa", JSON.stringify(lancamentos)); }
+  function moeda(v) { return v.toLocaleString('pt-br', { minimumFractionDigits: 2 }); }
 
-  function salvar() {
-    localStorage.setItem("financeiroEmpresa", JSON.stringify(lancamentos));
-  }
+  function initCharts() {
+    const opt = { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } };
 
-  function formatarMoeda(valor) {
-    return valor.toLocaleString('pt-br', { minimumFractionDigits: 2 });
-  }
-
-  function inicializarGraficos() {
-    const ctxFluxo = document.getElementById('chartFluxo').getContext('2d');
-    const ctxCat = document.getElementById('chartCategorias').getContext('2d');
-
-    chartFluxo = new Chart(ctxFluxo, {
+    chartFluxo = new Chart(document.getElementById('chartFluxo'), {
       type: 'bar',
       data: {
         labels: ['Entradas', 'Saídas'],
-        datasets: [{
-          label: 'Valores',
-          data: [0, 0],
-          backgroundColor: ['#10b981', '#ef4444'],
-          borderRadius: 8
-        }]
+        datasets: [{ data: [0, 0], backgroundColor: ['#10b981', '#ef4444'], borderRadius: 10 }]
       },
-      options: { responsive: true, plugins: { legend: { display: false } } }
+      options: { ...opt, plugins: { legend: { display: false } } }
     });
 
-    chartCategorias = new Chart(ctxCat, {
+    chartCategorias = new Chart(document.getElementById('chartCategorias'), {
       type: 'doughnut',
-      data: {
-        labels: [],
-        datasets: [{
-          data: [],
-          backgroundColor: ['#2563eb', '#8b5cf6', '#f59e0b', '#ec4899', '#10b981', '#06b6d4']
-        }]
-      },
-      options: { responsive: true }
+      data: { labels: [], datasets: [{ data: [], backgroundColor: ['#2563eb', '#8b5cf6', '#f59e0b', '#ec4899', '#10b981'] }] },
+      options: opt
     });
-  }
-
-  function atualizarGraficos(totalE, totalS, filtrados) {
-    // Atualiza Gráfico de Barras
-    chartFluxo.data.datasets[0].data = [totalE, totalS];
-    chartFluxo.update();
-
-    // Atualiza Gráfico de Categorias (apenas saídas)
-    const resumoCategorias = {};
-    filtrados.filter(l => l.tipo === 'saida').forEach(l => {
-      resumoCategorias[l.categoria] = (resumoCategorias[l.categoria] || 0) + Number(l.valor);
-    });
-
-    chartCategorias.data.labels = Object.keys(resumoCategorias);
-    chartCategorias.data.datasets[0].data = Object.values(resumoCategorias);
-    chartCategorias.update();
-  }
-
-  function carregarFiltros() {
-    const mesAtual = elements.filtroMes.value || new Date().getMonth();
-    const anoAtual = elements.filtroAno.value || "todos";
-    elements.filtroMes.innerHTML = "";
-    elements.filtroAno.innerHTML = "";
-
-    const meses = ["Todos", "Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-    meses.forEach((m, i) => elements.filtroMes.add(new Option(m, i - 1)));
-    elements.filtroMes.value = mesAtual;
-
-    const anos = [...new Set(lancamentos.map(l => new Date(l.data).getFullYear()))].sort();
-    elements.filtroAno.add(new Option("Todos os anos", "todos"));
-    anos.forEach(a => elements.filtroAno.add(new Option(a, a)));
-    elements.filtroAno.value = anoAtual;
   }
 
   function render() {
-    carregarFiltros();
-    const mes = parseInt(elements.filtroMes.value);
-    const ano = elements.filtroAno.value;
+    const fMes = document.getElementById("filtroMes");
+    const fAno = document.getElementById("filtroAno");
+
+    if(fMes.options.length === 0) {
+      ["Todos", "Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"].forEach((m, i) => fMes.add(new Option(m, i - 1)));
+      fAno.add(new Option("Todos os anos", "todos"));
+      [...new Set(lancamentos.map(l => new Date(l.data).getFullYear()))].sort().forEach(a => fAno.add(new Option(a, a)));
+    }
+
+    const m = parseInt(fMes.value || -1);
+    const a = fAno.value || "todos";
 
     const filtrados = lancamentos.filter(l => {
       const d = new Date(l.data);
-      const matchMes = mes === -1 || d.getMonth() === mes;
-      const matchAno = ano === "todos" || d.getFullYear().toString() === ano;
-      return matchMes && matchAno;
+      return (m === -1 || d.getMonth() === m) && (a === "todos" || d.getFullYear().toString() === a);
     });
 
-    elements.lista.innerHTML = "";
-    let totalE = 0, totalS = 0;
+    let te = 0, ts = 0;
+    const lista = document.getElementById("lista");
+    lista.innerHTML = "";
 
-    filtrados.sort((a,b) => new Date(b.data) - new Date(a.data)).forEach(l => {
-      const isEntrada = l.tipo === "entrada";
-      isEntrada ? totalE += Number(l.valor) : totalS += Number(l.valor);
-
+    filtrados.sort((x, y) => new Date(y.data) - new Date(x.data)).forEach(l => {
+      l.tipo === 'entrada' ? te += Number(l.valor) : ts += Number(l.valor);
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td><span class="badge ${isEntrada ? 'badge-entrada' : 'badge-saida'}">${isEntrada ? 'ENTRADA' : 'SAÍDA'}</span></td>
-        <td style="font-weight:500">${l.descricao}</td>
-        <td><small>${l.categoria}</small></td>
+        <td><span class="badge ${l.tipo === 'entrada' ? 'badge-entrada' : 'badge-saida'}">${l.tipo.toUpperCase()}</span></td>
+        <td style="font-weight:600">${l.descricao}</td>
+        <td><small style="color:#64748b">${l.categoria}</small></td>
         <td>${l.data.split("-").reverse().join("/")}</td>
-        <td class="${isEntrada ? 'text-success' : 'text-danger'} font-weight:600">
-          R$ ${formatarMoeda(Number(l.valor))}
-        </td>
-        <td><button class="btn-delete" onclick="excluir(${lancamentos.indexOf(l)})">✕</button></td>
+        <td class="${l.tipo === 'entrada' ? 'text-success' : 'text-danger'}" style="font-weight:700">R$ ${moeda(Number(l.valor))}</td>
+        <td><button class="btn-del" onclick="excluir(${lancamentos.indexOf(l)})">🗑️</button></td>
       `;
-      elements.lista.appendChild(tr);
+      lista.appendChild(tr);
     });
 
-    elements.totalEntradas.textContent = formatarMoeda(totalE);
-    elements.totalSaidas.textContent = formatarMoeda(totalS);
-    elements.saldo.textContent = formatarMoeda(totalE - totalS);
-    elements.saldoColor.className = `valor ${(totalE - totalS) >= 0 ? 'text-success' : 'text-danger'}`;
+    document.getElementById("totalEntradas").textContent = moeda(te);
+    document.getElementById("totalSaidas").textContent = moeda(ts);
+    document.getElementById("saldo").textContent = moeda(te - ts);
 
-    atualizarGraficos(totalE, totalS, filtrados);
+    chartFluxo.data.datasets[0].data = [te, ts];
+    chartFluxo.update();
+
+    const catMap = {};
+    filtrados.filter(l => l.tipo === 'saida').forEach(l => catMap[l.categoria] = (catMap[l.categoria] || 0) + Number(l.valor));
+    chartCategorias.data.labels = Object.keys(catMap);
+    chartCategorias.data.datasets[0].data = Object.values(catMap);
+    chartCategorias.update();
   }
 
-  elements.form.addEventListener("submit", e => {
+  document.getElementById("formLancamento").addEventListener("submit", e => {
     e.preventDefault();
     lancamentos.push({
-      tipo: document.getElementById("tipo").value,
-      descricao: document.getElementById("descricao").value,
-      valor: parseFloat(document.getElementById("valor").value),
-      data: document.getElementById("data").value,
-      categoria: document.getElementById("categoria").value,
-      centro: document.getElementById("centro").value
+      tipo: tipo.value, descricao: descricao.value, valor: parseFloat(valor.value),
+      data: data.value, categoria: categoria.value
     });
-    salvar();
-    e.target.reset();
-    render();
+    salvar(); render(); e.target.reset();
   });
 
-  window.excluir = (i) => {
-    if(confirm("Excluir?")) { lancamentos.splice(i, 1); salvar(); render(); }
-  };
+  window.excluir = (i) => { if(confirm("Remover este lançamento?")) { lancamentos.splice(i, 1); salvar(); render(); } };
+  
+  document.getElementById("filtroMes").addEventListener("change", render);
+  document.getElementById("filtroAno").addEventListener("change", render);
+  document.getElementById("data-atual").textContent = new Date().toLocaleDateString('pt-br', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
-  elements.filtroMes.addEventListener("change", render);
-  elements.filtroAno.addEventListener("change", render);
-  document.getElementById("data-atual").textContent = new Date().toLocaleDateString('pt-br', { weekday: 'long', day: 'numeric', month: 'long' });
-
-  inicializarGraficos();
+  initCharts();
   render();
 </script>
 </body>
