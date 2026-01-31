@@ -229,11 +229,33 @@
 </div>
 
 <script>
-  let lancamentos = JSON.parse(localStorage.getItem("financeiroEmpresa")) || [];
-  let chartFluxo, chartCategorias;
+  let lancamentos = [];
+let chartFluxo, chartCategorias;
 
-  function salvar() { localStorage.setItem("financeiroEmpresa", JSON.stringify(lancamentos)); }
-  function moeda(v) { return v.toLocaleString('pt-br', { minimumFractionDigits: 2 }); }
+const API_URL = "https://SEUAPP.fly.dev";
+
+async function carregarLancamentos() {
+  const resp = await fetch(API_URL + "/lancamentos");
+  lancamentos = await resp.json();
+}
+
+async function salvarLancamento(lancamento) {
+  await fetch(API_URL + "/lancamentos", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(lancamento)
+  });
+}
+
+async function excluirLancamento(id) {
+  await fetch(API_URL + "/lancamentos/" + id, {
+    method: "DELETE"
+  });
+}
+
+function moeda(v) {
+  return v.toLocaleString('pt-br', { minimumFractionDigits: 2 });
+}
 
   function initCharts() {
     const opt = { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } };
