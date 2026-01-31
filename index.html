@@ -229,7 +229,7 @@
 </div>
 
 <script>
-  let lancamentos = [];
+ let lancamentos = [];
 let chartFluxo, chartCategorias;
 
 const API_URL = "https://SEUAPP.fly.dev";
@@ -256,6 +256,9 @@ async function excluirLancamento(id) {
 function moeda(v) {
   return v.toLocaleString('pt-br', { minimumFractionDigits: 2 });
 }
+
+  function salvar() { localStorage.setItem("financeiroEmpresa", JSON.stringify(lancamentos)); }
+  function moeda(v) { return v.toLocaleString('pt-br', { minimumFractionDigits: 2 }); }
 
   function initCharts() {
     const opt = { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } };
